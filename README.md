@@ -132,7 +132,7 @@ sh alat/periksa-aturan.sh && cargo audit
 
 Halaman [tahap0/](tahap0/) memeriksa apakah iPhone dan MatePad sanggup menjalankan PWA ini. Kerjakan ini sebelum memasang yang lain, karena hasilnya menentukan bentuk aplikasi di MatePad.
 
-1. Halamannya terpasang di <https://zuyan012.github.io/E2EE/>, dari cabang `gh-pages`. Isi cabang itu salinan folder `tahap0/` tanpa `hasil.md`.
+1. Halamannya terpasang di <https://zuyan012.github.io/E2EE/tahap0/>.
 2. Buka alamat itu di Safari iPhone dan di browser MatePad. Tekan keenam tombol, lalu "Salin hasil".
 3. Pasang halaman itu ke Home Screen, dan ulangi dari ikonnya.
 4. Kunci layar lima menit, buka lagi, lalu tekan tombol 6 dan 4. Nyalakan ulang perangkatnya, lalu tekan tombol 4 sekali lagi.

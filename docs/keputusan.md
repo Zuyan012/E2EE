@@ -24,6 +24,7 @@ Laporan menyerahkan hal-hal ini ke pembuat kode. Kalau ada yang tidak kamu setuj
 | Antrean yang penuh hanya merugikan pemiliknya. Pengirim baru ditolak kalau **semua** antrean penuh. | Kalau satu antrean penuh menolak semuanya, satu ponsel yang mati berhari-hari menghentikan Mac dan perangkat lain. |
 | `GET /v1/inbox` menerima `seen`, versi daftar terakhir yang diketahui klien. | Kabar pencabutan sampai seketika, tidak menunggu 25 detik. |
 | Unggahan yang diam 30 detik dianggap putus. | Kalau tidak, kuotanya terkunci selamanya. |
+| Cadangan disk harian di Fly.io dimatikan. | Cadangan itu disimpan lima hari, lebih lama dari TTL 24 jam. Kalau disknya hilang, yang ikut hilang hanya antrean; daftar perangkat ada di Mac, dan `clip init` yang sama mendaftarkannya lagi. |
 | Host untuk login dibaca dari konfigurasi, bukan dari header `Host`. | Header itu bisa ditulis siapa saja, jadi relay jahat bisa meneruskan tanda tangan yang dibuat untuknya. |
 
 ## Klien
@@ -32,6 +33,7 @@ Laporan menyerahkan hal-hal ini ke pembuat kode. Kalau ada yang tidak kamu setuj
 | --- | --- |
 | Kunci Mac di berkas berizin 0600. `clip` menolak jalan kalau izinnya longgar. | Saran laporan untuk versi pertama. Keychain bisa menyusul. |
 | Kunci berkas (`flock`) di sekitar setiap perubahan state. | `clip watch` dan `clip send` adalah dua proses yang menulis nomor urut yang sama. |
+| PWA dipasang di GitHub Pages, bukan di host yang mendukung header sendiri. | Tidak butuh akun baru. Yang hilang hanya larangan membingkai halaman ini dari situs lain, dan di dalam bingkai seperti itu browser memberi penyimpanan yang terpisah, jadi kuncinya tidak ada di sana. |
 | Satu profil terikat ke satu relay. `clip init` dengan alamat relay lain ditolak. | Kalau grup lama dilanjutkan diam-diam, token untuk relay baru terkirim ke relay lama. |
 | Nama perangkat yang sudah dipakai mendapat nomor, misalnya `iphone 2`. | `clip revoke` butuh nama yang tidak ambigu. |
 | PWA menyimpan 20 teks terbaru, tetap terenkripsi. | iOS sering mematikan PWA di latar belakang. Tanpa ini, teks yang belum disalin hilang. |

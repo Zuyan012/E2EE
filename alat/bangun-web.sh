@@ -22,7 +22,9 @@ if [ "$HAVE" != "$WANT" ]; then
   exit 1
 fi
 
-cargo build --locked -p clip-web --target wasm32-unknown-unknown --profile wasm
+# Pesan panic menyimpan jalur kode sumber dependensi, jadi folder rumah disamarkan.
+CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/rumah" \
+  cargo build --locked -p clip-web --target wasm32-unknown-unknown --profile wasm
 rm -rf "$OUT/wasm"
 mkdir -p "$OUT"
 wasm-bindgen --target web --no-typescript --remove-name-section --remove-producers-section --out-dir "$OUT/wasm" target/wasm32-unknown-unknown/wasm/clip_web.wasm
@@ -43,6 +45,13 @@ cat > "$OUT/_headers" <<HEADERS
   Permissions-Policy: camera=(self), clipboard-read=(self), clipboard-write=(self), microphone=(), geolocation=()
   Cache-Control: no-cache
 HEADERS
+
+# Folder ini akan dibaca siapa saja, dan jalur folder rumah biasanya memuat nama pemiliknya.
+if grep -rqF "$HOME" "$OUT"; then
+  echo "hasilnya memuat $HOME; jangan diunggah:" >&2
+  grep -rlF "$HOME" "$OUT" >&2
+  exit 1
+fi
 
 echo "selesai: $OUT/ untuk relay $RELAY"
 wc -c "$OUT"/wasm/*.wasm "$OUT"/*.js | tail -20

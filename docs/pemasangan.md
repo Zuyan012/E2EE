@@ -7,15 +7,19 @@ Relay dan PWA **harus** di dua host yang berbeda. Kalau keduanya satu host, rela
 Dua alamat ini saling membutuhkan, jadi pilih dulu sebelum mulai:
 
 - alamat relay, misalnya `https://NAMA-RELAY.fly.dev`
-- alamat PWA, misalnya `https://NAMA-PWA.pages.dev`
+- alamat PWA, misalnya `https://NAMA.github.io/REPO/`
 
-> Belum ada langkah di halaman ini yang pernah dijalankan. `Dockerfile` dan `fly.toml` ditulis dari dokumentasi Fly.io per Desember 2026, dan di Mac tempat kode ini dibuat tidak ada Docker maupun akun Fly.io. Relay-nya sendiri sudah diuji sebagai program biasa.
+> Halaman ini dijalankan pertama kali pada 29 Desember 2026. Relay-nya di `clip-relay-9ccc77.fly.dev`, dan PWA-nya di <https://zuyan012.github.io/E2EE/>.
 
 ## 1. Relay di Fly.io
 
-Menurut laporan, paket gratis Fly.io memberi pemakaian $5 per bulan dan **kelebihannya ditagih**, jadi pantau pemakaiannya.
+[Jatah gratisnya](https://docs.fly.io/about/free-trial) $5 per bulan, dan hanya untuk akun yang punya kartu. Kalau lewat, pemakaian **sebulan penuh** ditagih, bukan hanya kelebihannya. Relay ini memakai paling banyak sekitar $2,34 per bulan kalau menyala terus.
 
-Ganti `GANTI-NAMA` dan `GANTI-PWA` di `fly.toml`. `CLIP_HOST` harus sama persis dengan host di alamat relay, karena ikut ditandatangani saat login; kalau berbeda, semua login ditolak.
+Di `fly.toml`, ganti tiga hal:
+
+- `app`, nama aplikasimu
+- `CLIP_HOST`, harus sama persis dengan host di alamat relay, karena ikut ditandatangani saat login. Kalau berbeda, semua login ditolak.
+- `CLIP_ORIGIN`, alamat PWA **tanpa jalur**, misalnya `https://NAMA.github.io`
 
 Buat aplikasinya:
 
@@ -59,19 +63,15 @@ Pasang alat yang mencocokkan WASM dengan JavaScript-nya:
 cargo install wasm-bindgen-cli --version 0.2.131 --locked
 ```
 
-Bangun untuk alamat relay tadi:
+Bangun dan unggah ke cabang `gh-pages`. Alamat relay-nya dibaca dari `fly.toml`:
 
 ```bash
-sh alat/bangun-web.sh https://NAMA-RELAY.fly.dev
+sh alat/pasang-web.sh
 ```
 
-Unggah **isi** folder `dist/` ke host statis yang mendukung berkas `_headers`, misalnya Cloudflare Pages (Workers & Pages, Create application, Get started, Drag and drop your files). GitHub Pages juga bisa, tetapi tidak membaca `_headers`, sehingga halamannya masih bisa dibingkai situs lain.
+Pada pemasangan pertama, buat dulu cabang `gh-pages`-nya, dan pilih cabang itu di Settings, Pages.
 
-Setelah terpasang, buka alamatnya dan periksa header-nya. `Content-Security-Policy` harus muncul dan memuat alamat relay-mu:
-
-```bash
-curl -sI https://NAMA-PWA.pages.dev | grep -i content-security-policy
-```
+GitHub Pages tidak bisa mengirim header sendiri. CSP tetap berlaku karena tertulis di `index.html`, tetapi larangan membingkai halaman ini dari situs lain tidak. Kalau kamu membutuhkannya, pakai host yang membaca berkas `_headers`, misalnya Cloudflare Pages: jalankan `sh alat/bangun-web.sh https://NAMA-RELAY.fly.dev`, lalu unggah isi folder `dist/`.
 
 Kalau alamat relay berubah, buat grup baru dengan `clip init` di profil lain (`--profile`), bangun dan unggah ulang PWA, lalu pasangkan ulang semua perangkat.
 
@@ -100,6 +100,7 @@ Lalu isi sisa kotak Tahap 7 di [capaian.md](capaian.md).
 | PWA bilang relay tidak terjangkau, padahal Mac tersambung | `CLIP_ORIGIN` tidak sama persis dengan alamat PWA (tanpa garis miring di ujung) |
 | "QR ini untuk relay lain" | PWA dibangun untuk alamat relay yang berbeda |
 | "n item tidak sampai" | Relay membuang item, atau itemnya lewat 24 jam |
+| Semua perangkat dianggap dicabut setelah disk relay hilang | Relay lupa siapa yang boleh login. Buat token baru dengan `fly secrets set`, lalu jalankan `clip init` dengan alamat yang sama. Tidak perlu memasangkan ulang. |
 | Relay menyebut versi daftar di atas milik Mac | Profil Mac dipulihkan dari backup lama. Pasangkan ulang semuanya dari awal. |
 
 ## Kalau perangkat hilang
