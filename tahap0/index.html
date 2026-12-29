@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="uji clip">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>clip: uji browser</title>
+<style>
+  :root { color-scheme: light dark; --paper: #f6f5f1; --ink: #1b1d20; --soft: #5d6168; --line: #cfcdc6; --ok: #1d6b3a; --bad: #a32626; font: 17px/1.5 system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #16181b; --ink: #eceae4; --soft: #a3a7ae; --line: #40464e; --ok: #7ccf97; --bad: #f08c8c; } }
+  * { box-sizing: border-box; }
+  body { max-width: 680px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px 48px; background: var(--paper); color: var(--ink); }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 28px 0 8px; }
+  p { margin: 6px 0; }
+  .soft { color: var(--soft); font-size: .92rem; }
+  .test { display: grid; grid-template-columns: minmax(9.5em, 13em) 1fr; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  button { min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  output { overflow-wrap: anywhere; font-size: .92rem; }
+  .ok { color: var(--ok); }
+  .bad { color: var(--bad); }
+  video { width: 100%; border-radius: 10px; }
+  ul { margin: 0; padding-left: 1.2em; font-size: .92rem; }
+</style>
+</head>
+<body>
+<h1>clip: uji browser (Tahap 0)</h1>
+<p>Mode sekarang: <strong id="mode"></strong></p>
+<p class="soft">Tekan keenam tombol, lalu “Salin hasil” dan tempel ke <code>tahap0/hasil.md</code>. Ulangi dari ikon Home Screen, karena penyimpanannya terpisah dari tab biasa.</p>
+
+<div id="tests"></div>
+<video id="video" playsinline muted hidden></video>
+<p><button id="copy">Salin hasil</button></p>
+
+<h2>Setelah layar dikunci lima menit</h2>
+<p class="soft">Buka lagi halaman ini tanpa memuat ulang, lalu tekan tombol 6 dan tombol 4. Setelah perangkat dinyalakan ulang, tekan tombol 4 sekali lagi: tanggal pembuatan kuncinya harus tetap sama.</p>
+
+<h2>API lain yang dibutuhkan PWA</h2>
+<ul id="features"></ul>
+
+<script>
+"use strict";
+const HOME = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+document.getElementById("mode").textContent = HOME ? "Home Screen" : "tab biasa";
+
+// Modul WASM paling kecil: satu fungsi `add(a, b)`.
+const WASM = new Uint8Array([
+  0, 97, 115, 109, 1, 0, 0, 0,
+  1, 7, 1, 96, 2, 127, 127, 1, 127,
+  3, 2, 1, 0,
+  7, 7, 1, 3, 97, 100, 100, 0, 0,
+  10, 9, 1, 7, 0, 32, 0, 32, 1, 106, 11,
+]);
+
+function database() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("clip-tahap-0", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("uji");
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function done(tx) {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = resolve;
+    tx.onerror = tx.onabort = () => reject(tx.error || new Error("transaksi batal"));
+  });
+}
+
+async function get(name) {
+  const db = await database();
+  const tx = db.transaction("uji", "readonly");
+  const request = tx.objectStore("uji").get(name);
+  await done(tx);
+  db.close();
+  return request.result;
+}
+
+async function put(name, value) {
+  const db = await database();
+  const tx = db.transaction("uji", "readwrite");
+  tx.objectStore("uji").put(value, name);
+  await done(tx);
+  db.close();
+}
+
+const date = (ms) => new Date(ms).toLocaleString("id");
+
+// Tiap fungsi mengembalikan keterangan singkat, atau melempar error kalau gagal. Clipboard dan
+// kamera dipanggil langsung di dalam ketukan, tanpa `await` di depannya, karena Safari menuntut itu.
+const TESTS = [
+  ["1. Baca clipboard", () => navigator.clipboard.readText().then((text) => `terbaca ${text.length} karakter`)],
+  ["2. Tulis clipboard", () => navigator.clipboard.writeText("uji clip " + new Date().toISOString()).then(() => "tertulis; coba tempel di aplikasi lain")],
+  ["3. Jalankan WASM", async () => {
+    const { instance } = await WebAssembly.instantiate(WASM);
+    const sum = instance.exports.add(2, 40);
+    if (sum !== 42) throw new Error("hasilnya " + sum);
+    return "2 + 40 = 42";
+  }],
+  ["4. Kunci di IndexedDB", async () => {
+    let saved = await get("kunci");
+    if (!saved) {
+      const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode("masih ada"));
+      await put("kunci", { key, iv, sealed, made: Date.now() });
+      saved = await get("kunci");
+      if (!saved) throw new Error("kunci tidak tersimpan");
+    }
+    if (!saved.key) throw new Error("kunci terbaca null");
+    const text = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: saved.iv }, saved.key, saved.sealed));
+    if (text !== "masih ada") throw new Error("isinya berubah");
+    return "terbaca; dibuat " + date(saved.made);
+  }],
+  ["5. Buka kamera", async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    const video = document.getElementById("video");
+    video.hidden = false;
+    video.srcObject = stream;
+    await video.play();
+    const canvas = document.createElement("canvas");
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    const pixel = canvas.getContext("2d").getImageData(0, 0, 1, 1).data.length;
+    stream.getTracks().forEach((track) => track.stop());
+    video.hidden = true;
+    if (pixel !== 4) throw new Error("gambar tidak terbaca");
+    return `gambar ${canvas.width} x ${canvas.height}`;
+  }],
+  ["6. Panggil fetch", async () => {
+    const started = performance.now();
+    const reply = await fetch(location.href, { cache: "no-store" });
+    if (!reply.ok) throw new Error("status " + reply.status);
+    await reply.text();
+    return `terjawab dalam ${Math.round(performance.now() - started)} ms`;
+  }],
+];
+
+const results = new Map();
+const shown = new Map();
+
+function show(name) {
+  const result = results.get(name);
+  if (!result) return;
+  const output = shown.get(name);
+  output.className = result.ok ? "ok" : "bad";
+  output.textContent = `${result.ok ? "Berhasil" : "Gagal"}: ${result.text} (${date(result.at)})`;
+}
+
+for (const [name, run] of TESTS) {
+  const row = document.createElement("div");
+  row.className = "test";
+  const button = document.createElement("button");
+  button.textContent = name;
+  const output = document.createElement("output");
+  output.textContent = "belum dicoba";
+  row.append(button, output);
+  document.getElementById("tests").append(row);
+  shown.set(name, output);
+  button.onclick = () => {
+    let pending;
+    try { pending = run(); } catch (error) { pending = Promise.reject(error); }
+    output.className = "";
+    output.textContent = "menunggu…";
+    Promise.resolve(pending)
+      .then((text) => ({ ok: true, text }), (error) => ({ ok: false, text: `${error.name}: ${error.message}` }))
+      .then((result) => {
+        results.set(name, { ...result, at: Date.now() });
+        show(name);
+        return put("hasil", results);
+      })
+      .catch(() => {});
+  };
+}
+
+// Hasil sebelumnya tetap terlihat setelah halaman ditutup atau perangkat dinyalakan ulang.
+get("hasil").then((saved) => {
+  for (const [name, result] of saved || []) {
+    if (!results.has(name)) results.set(name, result);
+    if (shown.has(name)) show(name);
+  }
+}).catch(() => {});
+
+const FEATURES = [
+  ["Web Locks (hanya satu tab aktif)", !!navigator.locks],
+  ["storage.persist (kunci tidak dihapus browser)", !!(navigator.storage && navigator.storage.persist)],
+  ["Baca jawaban sedikit demi sedikit", typeof ReadableStream === "function" && "body" in Response.prototype],
+  ["Bagikan file ke aplikasi lain", !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.txt", { type: "text/plain" })] }))],
+  ["BigInt", typeof BigInt === "function"],
+  ["HTTPS", window.isSecureContext],
+];
+for (const [name, ok] of FEATURES) {
+  const li = document.createElement("li");
+  li.className = ok ? "ok" : "bad";
+  li.textContent = `${name}: ${ok ? "ada" : "tidak ada"}`;
+  document.getElementById("features").append(li);
+}
+
+document.getElementById("copy").onclick = () => {
+  const lines = [
+    `### ${HOME ? "Home Screen" : "Tab biasa"}, ${date(Date.now())}`,
+    "",
+    "Browser: `" + navigator.userAgent + "`",
+    "",
+    "| Uji | Hasil | Keterangan |",
+    "| --- | --- | --- |",
+    ...TESTS.map(([name]) => {
+      const r = results.get(name);
+      return r ? `| ${name} | ${r.ok ? "berhasil" : "gagal"} | ${r.text.replace(/\|/g, "/")} |` : `| ${name} | belum dicoba | |`;
+    }),
+    ...FEATURES.map(([name, ok]) => `| ${name} | ${ok ? "ada" : "tidak ada"} | |`),
+  ];
+  const text = lines.join("\n");
+  const button = document.getElementById("copy");
+  navigator.clipboard.writeText(text).then(
+    () => { button.textContent = "Tersalin"; },
+    // Kalau justru clipboard-nya yang gagal, tampilkan teksnya supaya bisa disalin dengan tangan.
+    () => { const box = document.createElement("textarea"); box.value = text; box.rows = 14; box.style.width = "100%"; button.after(box); box.select(); },
+  );
+};
+</script>
+</body>
+</html>
