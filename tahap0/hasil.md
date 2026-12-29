@@ -1,6 +1,6 @@
 # Hasil Tahap 0
 
-Belum diisi. Halaman ini harus dijalankan di perangkatmu sendiri; langkahnya ada di README bagian "Tahap 0".
+Pada 29 Desember 2026, keenam tombol berhasil di kedua perangkat dalam mode tab biasa. Mode Home Screen, layar yang dikunci lima menit, dan nyala ulang belum diuji. Langkahnya ada di README bagian "Tahap 0".
 
 Tempel hasil dari tombol "Salin hasil" di bawah judul yang sesuai.
 
@@ -65,4 +65,6 @@ Browser: `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
 
 ## Keputusan
 
-MatePad memakai: PWA / aplikasi Android (coret salah satu, lalu tulis alasannya).
+**MatePad memakai PWA.** WASM, IndexedDB, dan kamera adalah tiga hal yang menurut laporan belum terbukti di browser MatePad, dan ketiganya berhasil di Chromium 159.
+
+Catatan untuk iPhone: ujinya dijalankan di Chrome (`CriOS`), bukan Safari. Aplikasi yang sesungguhnya dibuka dari ikon Home Screen, dan mode itu yang masih harus diuji.

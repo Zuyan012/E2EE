@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# Push yang lebih baru membatalkan yang lama, supaya antrean mesin Mac tidak menumpuk.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CARGO_TERM_COLOR: always
 

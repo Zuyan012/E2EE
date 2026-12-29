@@ -6,15 +6,15 @@ Nama test bisa dijalankan dengan `cargo test NAMA`.
 
 ## Tahap 0. Uji browser
 
-Halamannya sudah jadi di `tahap0/`. Tombol WASM, IndexedDB, dan `fetch` sudah dicoba di Chromium.
+Halamannya ada di `tahap0/`, dan hasil dari kedua perangkat ada di [hasil.md](../tahap0/hasil.md).
 
-- [ ] Tabel hasil: enam tombol, dua perangkat, dua mode. *Butuh iPhone dan MatePad-mu.*
-- [ ] Data IndexedDB masih ada setelah perangkat dinyalakan ulang. *Butuh iPhone dan MatePad-mu.*
-- [ ] Keputusan tertulis: MatePad memakai PWA, atau diganti aplikasi Android. *Menunggu dua kotak di atas.*
+- [ ] Tabel hasil: enam tombol, dua perangkat, dua mode. *Mode tab biasa lengkap: 12 dari 12 berhasil. Mode Home Screen belum diuji.*
+- [ ] Data IndexedDB masih ada setelah perangkat dinyalakan ulang. *Belum diuji.*
+- [x] Keputusan tertulis: MatePad memakai PWA, atau diganti aplikasi Android: PWA, dengan alasan di [hasil.md](../tahap0/hasil.md)
 
 ## Tahap 1. Workspace dan codec
 
-- [ ] CI hijau untuk Mac dan untuk target WASM. *Berkasnya `.github/workflows/ci.yml`; hasil tiap push ada di [halaman Actions](https://github.com/Zuyan012/E2EE/actions).*
+- [x] CI hijau untuk Mac dan untuk target WASM: [hasil pertama yang hijau](https://github.com/Zuyan012/E2EE/actions/runs/52489125945), 267 test
 - [x] `decode(encode(x))` mengembalikan `x` untuk semua tipe: `semua_tipe_bolak_balik`
 - [x] Satu juta input acak tidak pernah menyebabkan panic: `satu_juta_input_acak`
 - [x] Byte sisa di akhir pesan selalu ditolak: `semua_tipe_bolak_balik`, `byte_sisa_ditolak`
