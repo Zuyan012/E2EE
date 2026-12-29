@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    paths-ignore: ["**.md"]
   pull_request:
   # Celah baru di dependensi bisa muncul tanpa ada perubahan kode.
   schedule:

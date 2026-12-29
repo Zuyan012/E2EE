@@ -74,13 +74,13 @@ Satu langkah di laporan tidak punya kotak, tetapi tetap penting: minta satu oran
 
 ## Tahap 7. PWA dan pemasangan di internet
 
-PWA sudah dicoba di Chromium desktop dengan relay di origin lain: pairing, teks dan file dua arah, relay mati, tab kedua, dan pencabutan. Mesin JavaScript Safari 18 di Mac ini menerima WASM dan semua skripnya. **Belum ada yang dicoba di iPhone atau MatePad**, dan belum ada yang dipasang di internet.
+Sejak 29 Desember 2026, relay terpasang di Fly.io dan PWA di <https://zuyan012.github.io/E2EE/>. Lewat internet, `clip` sudah dicoba dengan teks dan file 25 MB dua arah, sambungan yang diam 65 detik, mesin yang dinyalakan ulang, dan pencabutan. PWA-nya dicoba dari Chromium desktop: pairing, teks dua arah, CSP, dan pencabutan; sisanya sudah dicoba di komputer sendiri. **Belum ada yang dicoba di iPhone atau MatePad.**
 
 - [ ] Satu ketukan di MatePad: teks masuk ke clipboard Mac. *Jalan di Chromium dengan clipboard tiruan; butuh MatePad-mu.*
 - [ ] Satu ketukan "Salin" di iPhone. *Butuh iPhone-mu.*
 - [ ] PWA yang ditutup semalaman menerima seluruh antrean saat dibuka. *Di Chromium, 30 teks yang dikirim selagi tertutup sampai berurutan. Di iOS belum dicoba.*
 - [ ] File 25 MB dua arah, memori WASM tidak membesar. *Di Chromium hash-nya identik dan memori WASM naik dari 1,4 MB ke 1,6 MB. Di iPhone belum diukur, padahal di situlah risikonya.*
-- [x] Relay dinyalakan ulang, antrean dan daftarnya masih ada: `sqlite_bertahan_setelah_dinyalakan_ulang`
+- [x] Relay dinyalakan ulang, antrean dan daftarnya masih ada: `sqlite_bertahan_setelah_dinyalakan_ulang`, dan dicoba juga di Fly.io
 - [x] Blob yang tidak diklaim hilang setelah 15 menit: `blob_tak_diklaim_hilang_setelah_15_menit`
 - [x] Koneksi ke host selain relay diblokir CSP: dicoba di Chromium untuk `fetch`, gambar, dan skrip sisipan. *Host PWA sendiri tetap boleh, karena WASM diambil dari sana.*
 - [x] README memuat threat model dan empat batasnya
