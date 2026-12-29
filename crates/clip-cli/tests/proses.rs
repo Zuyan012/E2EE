@@ -4,7 +4,8 @@
 mod common;
 
 use std::io::{BufRead, BufReader, Write};
-use std::process::{Child, Command, Output, Stdio};
+use std::os::unix::process::ExitStatusExt;
+use std::process::{Child, Command, ExitStatus, Output, Stdio};
 use std::time::{Duration, Instant};
 
 use clip_core::ids::{Seq, Time};
@@ -106,36 +107,50 @@ fn init_pair_dan_join_dari_terminal() {
     assert!(String::from_utf8_lossy(&out.stderr).contains("dicabut"), "{out:?}");
 }
 
+/// Selesai sendiri, atau mati oleh `kill -9`? Keluar karena kesalahan bukan keduanya.
+fn finished_itself(status: ExitStatus) -> bool {
+    assert!(status.success() || status.signal() == Some(9), "{status:?}");
+    status.success()
+}
+
 /// Jalankan perintah berulang-ulang dan matikan di saat yang tersebar sepanjang umurnya, sampai
-/// cukup banyak yang mati di tengah dan cukup banyak yang sempat selesai.
+/// cukup banyak yang mati di tengah dan cukup banyak yang sempat selesai. Hasilnya jumlah yang selesai.
 ///
-/// Umur satu perintah utuh diukur dulu, jadi sebarannya tetap benar di mesin yang lambat atau sibuk.
-fn kill_at_random(mut command: impl FnMut(u32) -> Command, mut each: impl FnMut(Output)) -> (usize, usize) {
-    let started = Instant::now();
-    each(run(&mut command(0)));
-    let mut whole = started.elapsed();
-    let (mut finished, mut killed) = (1, 0);
-    for n in 1..400 {
-        if finished >= 8 && killed >= 20 {
-            break;
+/// Umurnya dihitung sejak proses itu lahir, bukan sejak diminta lahir: di mesin virtual, melahirkan
+/// proses bisa jauh lebih lama daripada menjalankannya. Perkiraannya diperbaiki setiap kali meleset.
+fn kill_at_random(command: impl Fn(u32) -> Command) -> usize {
+    // Penerimanya tidak mengosongkan antrean, dan relay menyimpan paling banyak 200 item.
+    const ROUNDS: u32 = 180;
+    // `None` berarti dibiarkan selesai. Hasilnya: selesai sendiri atau tidak, dan umurnya.
+    let live = |n, limit: Option<Duration>| {
+        let mut child = command(n).stdin(Stdio::null()).stdout(Stdio::null()).spawn().unwrap();
+        let born = Instant::now();
+        if let Some(limit) = limit {
+            std::thread::sleep(limit);
+            child.kill().unwrap();
+        } else {
+            child.wait().unwrap();
         }
-        let started = Instant::now();
-        let mut child = command(n).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
-        // 0% sampai 150% dari umur satu perintah utuh.
-        std::thread::sleep(whole * (n * 7 % 16) / 10);
-        let done = child.try_wait().unwrap().is_some();
-        let _ = child.kill();
-        each(child.wait_with_output().unwrap());
+        let age = born.elapsed();
+        (finished_itself(child.wait().unwrap()), age)
+    };
+    let (_, mut whole) = live(0, None);
+    let (mut finished, mut killed) = (1, 0);
+    for n in 1..ROUNDS {
+        // 0% sampai 150% dari perkiraan umur satu perintah utuh.
+        let (done, age) = live(n, Some(whole * (n * 7 % 16) / 10));
         if done {
             finished += 1;
-            whole = (whole + started.elapsed()) / 2;
+            whole = if age < whole { whole * 9 / 10 } else { whole };
         } else {
             killed += 1;
-            whole = whole * 21 / 20;
+            whole = if age > whole { whole * 11 / 10 } else { whole };
+        }
+        if finished >= 8 && killed >= 20 {
+            return finished;
         }
     }
-    assert!(finished >= 8 && killed >= 20, "matinya harus tersebar: {finished} selesai, {killed} mati");
-    (finished, killed)
+    panic!("matinya harus tersebar: {finished} selesai, {killed} mati, perkiraan umur {whole:?}");
 }
 
 /// Capaian Tahap 5: `kill -9` di tengah pengiriman tidak pernah menghasilkan item ganda atau nomor
@@ -149,8 +164,9 @@ fn kill_9_di_tengah_pengiriman() {
         cmd.args(["send", &format!("n-{n}")]);
         cmd
     };
-    let (finished, _) = kill_at_random(send, |_| ());
-    assert!(run(clip(&w, "b").args(["send", "akhir"])).status.success());
+    let finished = kill_at_random(send);
+    let out = run(clip(&w, "b").args(["send", "akhir"]));
+    assert!(out.status.success(), "{out:?}");
 
     let got = drain(&mut a);
     // Nomor yang hilang atau mundur akan muncul di sini sebagai `Missing` atau teks yang tidak sampai.
@@ -176,20 +192,22 @@ fn kill_9_di_tengah_penerimaan() {
         let raw = seal_text(&keys, state.my_id(), state.list(), Seq(n), Time(1), &format!("teks {n}")).unwrap();
         session.send(&raw, None).unwrap();
     }
-    let watch = |_| {
-        let mut cmd = clip(&w, "a");
-        cmd.args(["watch", "--once"]);
-        cmd
-    };
-    // Kali ini perintahnya mengosongkan antrean, jadi matikan setelah jeda tetap sampai antreannya habis.
+    let is_text = |line: &String| line.contains("masuk ke clipboard");
+    // Matikan setelah dua sampai empat teks, ditambah sebagian waktu satu teks. Dengan begitu saat
+    // matinya tersebar di sepanjang siklus satu teks, secepat atau selambat apa pun mesinnya.
     let (mut used, mut kills) = (0, 0);
-    for n in 0..400u64 {
-        let mut child = watch(n).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
-        std::thread::sleep(Duration::from_millis(30 + n * 11 % 60));
-        let done = child.try_wait().unwrap().is_some();
-        let _ = child.kill();
-        used += stdout(&child.wait_with_output().unwrap()).matches("masuk ke clipboard").count();
-        if done {
+    for n in 0..TEXTS {
+        let mut child = clip(&w, "a").args(["watch", "--once"]).stdout(Stdio::piped()).spawn().unwrap();
+        let mut lines = BufReader::new(child.stdout.take().unwrap()).lines().map(|l| l.unwrap()).filter(is_text);
+        let (mut last, mut gap) = (Instant::now(), Duration::ZERO);
+        let seen = lines.by_ref().take(2 + n % 3).inspect(|_| (gap, last) = (last.elapsed(), Instant::now())).count();
+        while last.elapsed() < gap * (n as u32 * 7 % 16) / 16 {
+            std::hint::spin_loop();
+        }
+        child.kill().unwrap();
+        used += seen + lines.count();
+        // Selesai sendiri berarti antreannya sudah habis.
+        if finished_itself(child.wait().unwrap()) {
             break;
         }
         kills += 1;

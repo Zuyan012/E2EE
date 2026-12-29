@@ -14,7 +14,7 @@ Halamannya sudah jadi di `tahap0/`. Tombol WASM, IndexedDB, dan `fetch` sudah di
 
 ## Tahap 1. Workspace dan codec
 
-- [ ] CI hijau untuk Mac dan untuk target WASM. *Berkasnya ada di `.github/workflows/ci.yml` dan semua perintahnya lulus di sini, tetapi CI-nya belum pernah berjalan karena repo ini belum ada di GitHub.*
+- [ ] CI hijau untuk Mac dan untuk target WASM. *Berkasnya `.github/workflows/ci.yml`; hasil tiap push ada di [halaman Actions](https://github.com/Zuyan012/E2EE/actions).*
 - [x] `decode(encode(x))` mengembalikan `x` untuk semua tipe: `semua_tipe_bolak_balik`
 - [x] Satu juta input acak tidak pernah menyebabkan panic: `satu_juta_input_acak`
 - [x] Byte sisa di akhir pesan selalu ditolak: `semua_tipe_bolak_balik`, `byte_sisa_ditolak`
