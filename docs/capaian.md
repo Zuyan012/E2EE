@@ -77,9 +77,9 @@ Satu langkah di laporan tidak punya kotak, tetapi tetap penting: minta satu oran
 Sejak 29 Desember 2026, relay terpasang di Fly.io dan PWA di <https://zuyan012.github.io/E2EE/>. Lewat internet, `clip` sudah dicoba dengan teks dan file 25 MB dua arah, sambungan yang diam 65 detik, mesin yang dinyalakan ulang, dan pencabutan. PWA-nya dicoba dari Chromium desktop: pairing, teks dua arah, CSP, dan pencabutan; sisanya sudah dicoba di komputer sendiri. iPhone dan MatePad sudah bergabung lewat kamera, dan keduanya mengirim ke clipboard Mac dengan satu ketukan.
 
 - [x] Satu ketukan di MatePad: teks masuk ke clipboard Mac. Dicoba di MatePad pada 29 Desember 2026.
-- [ ] Satu ketukan "Salin" di iPhone. *Butuh iPhone-mu.*
+- [x] Satu ketukan "Salin" di iPhone: teks dari Mac bisa ditempel di aplikasi lain. Dicoba di iPhone pada 29 Desember 2026.
 - [ ] PWA yang ditutup semalaman menerima seluruh antrean saat dibuka. *Di Chromium, 30 teks yang dikirim selagi tertutup sampai berurutan. Di iOS belum dicoba.*
-- [ ] File 25 MB dua arah, memori WASM tidak membesar. *Di Chromium hash-nya identik dan memori WASM naik dari 1,4 MB ke 1,6 MB. Di iPhone belum diukur, padahal di situlah risikonya.*
+- [ ] File 25 MB dua arah, memori WASM tidak membesar. *Di Chromium hash-nya identik dan memori WASM naik dari 1,4 MB ke 1,6 MB. Dari Mac ke iPhone dan MatePad, file 25 MB sampai tanpa aplikasinya memuat ulang. Dari ponsel ke Mac belum dicoba.*
 - [x] Relay dinyalakan ulang, antrean dan daftarnya masih ada: `sqlite_bertahan_setelah_dinyalakan_ulang`, dan dicoba juga di Fly.io
 - [x] Blob yang tidak diklaim hilang setelah 15 menit: `blob_tak_diklaim_hilang_setelah_15_menit`
 - [x] Koneksi ke host selain relay diblokir CSP: dicoba di Chromium untuk `fetch`, gambar, dan skrip sisipan. *Host PWA sendiri tetap boleh, karena WASM diambil dari sana.*
