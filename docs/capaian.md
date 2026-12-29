@@ -74,9 +74,9 @@ Satu langkah di laporan tidak punya kotak, tetapi tetap penting: minta satu oran
 
 ## Tahap 7. PWA dan pemasangan di internet
 
-Sejak 29 Desember 2026, relay terpasang di Fly.io dan PWA di <https://zuyan012.github.io/E2EE/>. Lewat internet, `clip` sudah dicoba dengan teks dan file 25 MB dua arah, sambungan yang diam 65 detik, mesin yang dinyalakan ulang, dan pencabutan. PWA-nya dicoba dari Chromium desktop: pairing, teks dua arah, CSP, dan pencabutan; sisanya sudah dicoba di komputer sendiri. **Belum ada yang dicoba di iPhone atau MatePad.**
+Sejak 29 Desember 2026, relay terpasang di Fly.io dan PWA di <https://zuyan012.github.io/E2EE/>. Lewat internet, `clip` sudah dicoba dengan teks dan file 25 MB dua arah, sambungan yang diam 65 detik, mesin yang dinyalakan ulang, dan pencabutan. PWA-nya dicoba dari Chromium desktop: pairing, teks dua arah, CSP, dan pencabutan; sisanya sudah dicoba di komputer sendiri. iPhone dan MatePad sudah bergabung lewat kamera, dan keduanya mengirim ke clipboard Mac dengan satu ketukan.
 
-- [ ] Satu ketukan di MatePad: teks masuk ke clipboard Mac. *Jalan di Chromium dengan clipboard tiruan; butuh MatePad-mu.*
+- [x] Satu ketukan di MatePad: teks masuk ke clipboard Mac. Dicoba di MatePad pada 29 Desember 2026.
 - [ ] Satu ketukan "Salin" di iPhone. *Butuh iPhone-mu.*
 - [ ] PWA yang ditutup semalaman menerima seluruh antrean saat dibuka. *Di Chromium, 30 teks yang dikirim selagi tertutup sampai berurutan. Di iOS belum dicoba.*
 - [ ] File 25 MB dua arah, memori WASM tidak membesar. *Di Chromium hash-nya identik dan memori WASM naik dari 1,4 MB ke 1,6 MB. Di iPhone belum diukur, padahal di situlah risikonya.*
