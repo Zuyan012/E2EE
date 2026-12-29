@@ -1,0 +1,27 @@
+# Ganti GANTI-NAMA dengan nama aplikasimu, dan GANTI-PWA dengan alamat PWA-mu.
+# Langkah lengkapnya ada di docs/pemasangan.md.
+app = "GANTI-NAMA"
+primary_region = "sin"
+
+[env]
+  # Harus sama persis dengan host yang dipakai klien, karena ikut ditandatangani saat login.
+  CLIP_HOST = "GANTI-NAMA.fly.dev"
+  CLIP_ORIGIN = "https://GANTI-PWA"
+
+[mounts]
+  source = "data"
+  destination = "/data"
+  initial_size = "1gb"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Antrean ada di disk, jadi mesinnya boleh tidur saat tidak ada yang tersambung.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1

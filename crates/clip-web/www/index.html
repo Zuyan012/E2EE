@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <!--
+    Hanya kode dari host ini yang boleh jalan, dan hanya relay yang boleh dihubungi. 'self' di
+    connect-src dibutuhkan untuk mengambil berkas WASM dari host yang sama.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self' __RELAY__; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181b" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="clip">
+  <title>clip</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>clip</h1>
+    <p id="status" role="status">Memuat…</p>
+  </header>
+
+  <ul id="notices" aria-live="polite"></ul>
+
+  <!-- Layar 1: gabung -->
+  <main id="join" hidden>
+    <section class="panel">
+      <h2>Gabung ke Mac</h2>
+      <p id="install-hint" class="hint" hidden>
+        Pasang dulu halaman ini ke Home Screen (tombol Bagikan, lalu “Tambah ke Layar Utama”), kemudian gabung dari ikonnya.
+        Penyimpanan ikon itu terpisah dari Safari, jadi yang digabungkan di sini tidak ikut ke sana.
+      </p>
+      <p>Jalankan <code>clip pair</code> di Mac, lalu pindai QR yang tampil.</p>
+      <label for="name">Nama perangkat ini</label>
+      <input id="name" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="scan" class="main">Pindai QR</button>
+      <video id="camera" playsinline muted hidden></video>
+      <details>
+        <summary>Kamera tidak bisa dipakai</summary>
+        <label for="qr-text">Tempel teks di bawah QR</label>
+        <textarea id="qr-text" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <button id="join-text">Gabung dengan teks ini</button>
+      </details>
+    </section>
+  </main>
+
+  <main id="code" hidden>
+    <section class="panel center">
+      <h2>Ketik kode ini di Mac</h2>
+      <p id="digits" class="digits"></p>
+      <p class="hint">Kode ini hanya tampil di sini. Mac akan memintanya.</p>
+    </section>
+  </main>
+
+  <!-- Layar 2 dan 3: terima dan kirim. Berdampingan di tablet, bergantian di ponsel. -->
+  <main id="home" hidden>
+    <nav aria-label="Layar">
+      <button id="tab-receive" aria-pressed="true">Terima</button>
+      <button id="tab-send" aria-pressed="false">Kirim</button>
+    </nav>
+    <section id="receive" class="panel">
+      <h2>Diterima</h2>
+      <p id="empty" class="hint">Belum ada kiriman. Teks dan file dari perangkat lain muncul di sini.</p>
+      <ol id="items"></ol>
+      <p id="kept-hint" class="hint" hidden>Setelah halaman ini ditutup, hanya 20 teks terbaru yang masih tersimpan.</p>
+    </section>
+    <section id="send" class="panel">
+      <h2>Kirim</h2>
+      <p id="blocked" class="hint warn" hidden></p>
+      <button id="send-clipboard" class="main">Kirim isi clipboard</button>
+      <label class="button" for="file">Pilih file</label>
+      <input id="file" type="file" class="visually-hidden">
+      <progress id="progress" max="1" hidden></progress>
+      <label for="text">Atau tulis di sini</label>
+      <textarea id="text" rows="3"></textarea>
+      <button id="send-text">Kirim teks ini</button>
+      <details>
+        <summary>Perangkat di grup ini</summary>
+        <ul id="devices"></ul>
+        <button id="leave" class="danger">Lupakan grup ini di perangkat ini</button>
+      </details>
+    </section>
+  </main>
+
+  <main id="message" hidden>
+    <section class="panel center">
+      <h2 id="message-title"></h2>
+      <p id="message-text"></p>
+      <button id="message-action" hidden></button>
+    </section>
+  </main>
+
+  <template id="item">
+    <li>
+      <p class="from"></p>
+      <p class="body"></p>
+      <div class="actions">
+        <button class="use main"></button>
+        <button class="remove">Hapus</button>
+      </div>
+    </li>
+  </template>
+
+  <noscript>Halaman ini butuh JavaScript.</noscript>
+</body>
+</html>

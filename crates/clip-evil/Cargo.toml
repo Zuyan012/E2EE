@@ -1,0 +1,23 @@
+[package]
+name = "clip-evil"
+description = "Relay jahat untuk pengujian. Jangan pernah dipasang di internet."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+clip-core.workspace = true
+clip-relay.workspace = true
+axum.workspace = true
+tokio = { workspace = true, features = ["time"] }
+futures-util.workspace = true
+
+[dev-dependencies]
+clip-cli.workspace = true
+# Pustaka yang dipakai penyerang di dalam test untuk menempa pesannya sendiri.
+aead-stream.workspace = true
+chacha20poly1305.workspace = true
+data-encoding.workspace = true
+snow.workspace = true
+tempfile.workspace = true

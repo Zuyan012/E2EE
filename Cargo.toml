@@ -1,0 +1,83 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/clip-core",
+    "crates/clip-relay",
+    "crates/clip-cli",
+    "crates/clip-web",
+    "crates/clip-evil",
+    "crates/hpke-latihan",
+]
+# `cargo fuzz` butuh nightly dan workspace-nya sendiri.
+exclude = ["fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+publish = false
+
+[workspace.dependencies]
+clip-core = { path = "crates/clip-core" }
+clip-relay = { path = "crates/clip-relay" }
+clip-cli = { path = "crates/clip-cli" }
+
+# Kripto: versi yang dicoba di laporan (bagian "Kunci versi dependensi").
+aead-stream = { version = "0.6.0", features = ["alloc"] }
+chacha20poly1305 = { version = "0.11.0", features = ["zeroize"] }
+ed25519-dalek = "3.0.0"
+# Tanpa fitur bawaan `mlkem`: tidak dipakai, dan tiap crate tambahan berarti kode tambahan yang harus dipercaya.
+hpke = { version = "0.15.3", default-features = false, features = ["alloc", "getrandom", "x25519", "chacha"] }
+sha2 = "0.11.3"
+snow = { version = "0.10.3", default-features = false, features = ["std", "default-resolver", "use-chacha20poly1305", "use-sha2", "use-curve25519", "use-getrandom"] }
+zeroize = "1.9.2"
+getrandom = "0.4.4"
+subtle = "2.6.1"
+
+# Relay dan CLI
+axum = "0.8.9"
+tokio = "1.55.1"
+tokio-util = "0.7.19"
+tower-http = "0.7.1"
+futures-util = "0.3.34"
+serde = "1.0.230"
+rusqlite = "0.44.0"
+tracing = "0.1.45"
+tracing-subscriber = "0.3.24"
+# Tanpa gzip: relay jahat tidak boleh bisa mengirim bom kompresi.
+ureq = { version = "3.6.1", default-features = false, features = ["rustls"] }
+arboard = { version = "3.7.0", default-features = false }
+clap = "4.6.10"
+tempfile = "3.27.0"
+rqrr = { version = "0.11.0", default-features = false }
+qrcode = { version = "0.15.0", default-features = false, features = ["std"] }
+data-encoding = "2.12.0"
+
+# Hanya untuk test
+proptest = "1.12.0"
+
+# Cukup untuk nomor baris di backtrace. Info debug lengkap membuat folder target dua kali lebih besar.
+[profile.dev]
+debug = "line-tables-only"
+
+# Kripto tanpa optimasi puluhan kali lebih lambat, jadi dependensi selalu dioptimasi
+# walaupun kode kita sendiri dibangun untuk debug.
+[profile.dev.package."*"]
+opt-level = 2
+
+# Kode generik dari pustaka kripto baru dikompilasi di crate yang memakainya, yaitu clip-core.
+[profile.dev.package.clip-core]
+opt-level = 2
+
+[profile.release]
+# Angka yang meluap menjadi panic, bukan diam-diam kembali ke nol.
+overflow-checks = true
+
+# PWA: utamakan ukuran, karena berkas ini diunduh ponsel.
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

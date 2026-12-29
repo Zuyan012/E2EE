@@ -1,0 +1,19 @@
+[package]
+name = "hpke-latihan"
+description = "HPKE mode Base yang ditulis tangan untuk belajar. Jangan dipakai crate lain."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Hanya tiga bahan: Diffie-Hellman, HMAC, dan AEAD. HKDF dan sisanya ditulis di crate ini.
+chacha20poly1305.workspace = true
+hmac = "0.13.0"
+sha2.workspace = true
+x25519-dalek = "3.0.0"
+
+[dev-dependencies]
+data-encoding.workspace = true
+# Hanya untuk mencocokkan hasil latihan dengan crate yang dipakai program utama.
+hpke.workspace = true

@@ -1,0 +1,54 @@
+[package]
+name = "clip-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+clip-core = { path = "../crates/clip-core" }
+
+# Tanpa ini cargo mengira folder ini bagian dari workspace di atasnya.
+[workspace]
+
+[profile.release]
+debug = 1
+overflow-checks = true
+
+[[bin]]
+name = "baca"
+path = "fuzz_targets/baca.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "buka"
+path = "fuzz_targets/buka.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "terinfeksi"
+path = "fuzz_targets/terinfeksi.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "state"
+path = "fuzz_targets/state.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pairing"
+path = "fuzz_targets/pairing.rs"
+test = false
+doc = false
+bench = false

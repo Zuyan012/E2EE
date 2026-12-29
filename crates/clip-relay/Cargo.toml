@@ -1,0 +1,27 @@
+[package]
+name = "clip-relay"
+description = "Relay yang hanya mengantre ciphertext"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Hanya untuk membaca header amplop dan memeriksa login.
+clip-core.workspace = true
+axum.workspace = true
+data-encoding.workspace = true
+futures-util.workspace = true
+getrandom.workspace = true
+rusqlite = { workspace = true, features = ["bundled", "fallible_uint"] }
+serde = { workspace = true, features = ["derive"] }
+subtle.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util = { workspace = true, features = ["io"] }
+tower-http = { workspace = true, features = ["cors"] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[dev-dependencies]
+ureq.workspace = true

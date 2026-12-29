@@ -1,0 +1,6 @@
+target
+dist*
+fuzz
+docs
+.git
+.github

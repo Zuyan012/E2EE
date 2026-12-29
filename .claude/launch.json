@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tahap0",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["alat/sajikan.py", "tahap0", "8010"],
+      "port": 8010
+    },
+    {
+      "name": "pwa",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["alat/sajikan.py", "dist-lokal", "8000"],
+      "port": 8000
+    }
+  ]
+}

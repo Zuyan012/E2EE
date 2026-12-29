@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  # Celah baru di dependensi bisa muncul tanpa ada perubahan kode.
+  schedule:
+    - cron: "17 3 * * 1"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  uji:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/bin/cargo-audit
+            target
+          key: ${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-
+      - name: Pasang Rust
+        run: rustup toolchain install stable --profile minimal -c rustfmt -c clippy -t wasm32-unknown-unknown
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - name: Target WASM
+        run: cargo check -p clip-web --target wasm32-unknown-unknown --locked
+      - name: Aturan crate dari laporan
+        run: sh alat/periksa-aturan.sh
+      - name: Celah yang sudah dikenal
+        run: |
+          command -v cargo-audit || cargo install cargo-audit --locked
+          cargo audit
