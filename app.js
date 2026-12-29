@@ -435,8 +435,13 @@ async function download(e, progress) {
   return new File(parts, e.name, { type: "application/octet-stream" });
 }
 
+/**
+ * Di iPhone dan iPad, jalan ke aplikasi File adalah lembar Bagikan. Di tempat lain dipakai unduhan biasa:
+ * Chromium menolak membagikan jenis file di luar daftarnya, padahal `canShare` menjawab bisa.
+ */
 async function save(file) {
-  if (navigator.canShare?.({ files: [file] })) {
+  const ios = "standalone" in navigator;
+  if (ios && navigator.canShare?.({ files: [file] })) {
     await navigator.share({ files: [file] }).catch((error) => {
       if (error.name !== "AbortError") throw error;
     });
@@ -482,6 +487,7 @@ function guessName() {
   if (/iPhone/.test(agent)) return "iphone";
   if (/iPad/.test(agent)) return "ipad";
   if (/MatePad|HUAWEI|HarmonyOS|OpenHarmony/i.test(agent)) return "matepad";
+  if (/Android/.test(agent)) return "android";
   return "browser";
 }
 
