@@ -21,7 +21,10 @@ env:
 
 jobs:
   uji:
-    runs-on: macos-latest
+    # Mesin Mac arm64 di GitHub sering habis: job dibatalkan setelah 15 menit menunggu
+    # (https://github.com/actions/runner-images/issues/15291). Mesin Intel juga gratis untuk
+    # repo publik, dan arsitekturnya sama dengan relay di Fly.io. Versi arm64 diuji di Mac sendiri.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
         with:
@@ -32,8 +35,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/bin/cargo-audit
             target
-          key: ${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-
+          # Arsitektur ikut di kunci: cargo-audit versi arm64 tidak bisa jalan di mesin Intel.
+          key: ${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-
       - name: Pasang Rust
         run: rustup toolchain install stable --profile minimal -c rustfmt -c clippy -t wasm32-unknown-unknown
       - run: cargo fmt --all --check
