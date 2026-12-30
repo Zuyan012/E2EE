@@ -78,7 +78,7 @@ Sejak 29 Desember 2026, relay terpasang di Fly.io dan PWA di <https://zuyan012.g
 
 - [x] Satu ketukan di MatePad: teks masuk ke clipboard Mac. Dicoba di MatePad pada 29 Desember 2026.
 - [x] Satu ketukan "Salin" di iPhone: teks dari Mac bisa ditempel di aplikasi lain. Dicoba di iPhone pada 29 Desember 2026.
-- [ ] PWA yang ditutup semalaman menerima seluruh antrean saat dibuka. *Di Chromium, 30 teks yang dikirim selagi tertutup sampai berurutan. Di iOS belum dicoba.*
+- [x] PWA yang ditutup semalaman menerima seluruh antrean saat dibuka: sepuluh teks yang dikirim pukul 23.41 pada 29 Desember 2026 sampai lengkap di iPhone dan MatePad keesokan paginya.
 - [ ] File 25 MB dua arah, memori WASM tidak membesar. *Di Chromium hash-nya identik dan memori WASM naik dari 1,4 MB ke 1,6 MB. Dari Mac ke iPhone dan MatePad, file 25 MB sampai tanpa aplikasinya memuat ulang. Dari ponsel ke Mac belum dicoba.*
 - [x] Relay dinyalakan ulang, antrean dan daftarnya masih ada: `sqlite_bertahan_setelah_dinyalakan_ulang`, dan dicoba juga di Fly.io
 - [x] Blob yang tidak diklaim hilang setelah 15 menit: `blob_tak_diklaim_hilang_setelah_15_menit`
