@@ -14,7 +14,7 @@ Halamannya ada di `tahap0/`, dan hasil dari kedua perangkat ada di [hasil.md](..
 
 ## Tahap 1. Workspace dan codec
 
-- [x] CI hijau untuk Mac dan untuk target WASM: [hasil pertama yang hijau](https://github.com/Zuyan012/E2EE/actions/runs/52489125945), 267 test
+- [x] CI hijau untuk Mac dan untuk target WASM: [hasil pertama yang hijau](https://github.com/Zuyan012/E2EE/actions/runs/52489125945), 267 test. Sejak 30 Desember 2026 di mesin Mac Intel: [293 test](https://github.com/Zuyan012/E2EE/actions/runs/52705145119).
 - [x] `decode(encode(x))` mengembalikan `x` untuk semua tipe: `semua_tipe_bolak_balik`
 - [x] Satu juta input acak tidak pernah menyebabkan panic: `satu_juta_input_acak`
 - [x] Byte sisa di akhir pesan selalu ditolak: `semua_tipe_bolak_balik`, `byte_sisa_ditolak`
