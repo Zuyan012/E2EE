@@ -67,7 +67,7 @@ Halamannya ada di `tahap0/`, dan hasil dari kedua perangkat ada di [hasil.md](..
 
 - [x] Semua baris tabel punya test otomatis yang lulus: 34 test di [serangan.md](serangan.md)
 - [x] Setiap pertahanan yang dimatikan membuat minimal satu test gagal: 58 dari 58, di [pertahanan.md](pertahanan.md)
-- [ ] Fuzzing semalaman tanpa crash. *Baru 10 menit per target: 17,7 juta input di lima target, tanpa crash. Yang semalaman: `sh alat/fuzz.sh 28800`.*
+- [x] Fuzzing semalaman tanpa crash: 8 jam per target pada 30 Desember 2026, 777 juta input. *`baca` 494 juta, `buka` 263 juta, `terinfeksi` 13 juta, `pairing` 6 juta, dan `state` 357 ribu. Satu input `state` adalah rangkaian sampai 40 kejadian lengkap dengan enkripsinya, jadi jumlahnya paling sedikit.*
 - [x] Threat model diperbarui dengan temuan dari tahap ini: README, bagian "Temuan selama Tahap 6"
 
 Satu langkah di laporan tidak punya kotak, tetapi tetap penting: minta satu orang lain membaca bagian Protokol dan mencoba mematahkannya.
