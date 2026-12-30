@@ -33,6 +33,12 @@ Laporan menyerahkan hal-hal ini ke pembuat kode. Kalau ada yang tidak kamu setuj
 | --- | --- |
 | Kunci Mac di berkas berizin 0600. `clip` menolak jalan kalau izinnya longgar. | Saran laporan untuk versi pertama. Keychain bisa menyusul. |
 | Kunci berkas (`flock`) di sekitar setiap perubahan state. | `clip watch` dan `clip send` adalah dua proses yang menulis nomor urut yang sama. |
+| Mac bisa menerima dan mengirim otomatis lewat `clip autostart`. Bawaannya hanya menerima. | Dipilih pengguna pada 30 Desember 2026. Laporan menundanya sampai Tahap 7 selesai, dengan syarat salinan yang ditandai rahasia dilewati. Rancangannya di [sini](superpowers/specs/2026-12-30-clip-otomatis-design.md). |
+| Salinan baru diurus satu putaran sesudah terlihat, bukan saat itu juga. | Aplikasi menulis isi dan tanda rahasianya dalam beberapa langkah. Tanpa jeda, password bisa terkirim sebelum tandanya muncul. |
+| Semua sentuhan ke clipboard macOS bergiliran lewat satu kunci. | `NSPasteboard` tidak aman dipakai dua thread sekaligus: prosesnya bisa mati atau macet, walaupun papannya berbeda. |
+| Clipboard yang terbaca kosong dilihat lagi, dan tulisan yang gagal dicoba sampai tiga kali. | Saat komputer sibuk, macOS kadang menjawab kosong atau gagal padahal isinya masuk sesaat kemudian. |
+| File diunduh di thread sendiri, dan folder unduhan baru dibuka kalau ada file. | Tanpa terminal, macOS menahan program yang membuka Downloads sampai izinnya dijawab. Teks tidak boleh ikut tertahan. |
+| Login yang ditolak tidak mematikan mode latar belakang; dicoba lagi paling lama tiap lima menit. | Relay bisa menjawab 401 kapan saja, jadi satu jawaban tidak boleh mematikan penerimaan untuk seterusnya. |
 | PWA dipasang di GitHub Pages, bukan di host yang mendukung header sendiri. | Tidak butuh akun baru. Yang hilang hanya larangan membingkai halaman ini dari situs lain, dan di dalam bingkai seperti itu browser memberi penyimpanan yang terpisah, jadi kuncinya tidak ada di sana. |
 | Satu profil terikat ke satu relay. `clip init` dengan alamat relay lain ditolak. | Kalau grup lama dilanjutkan diam-diam, token untuk relay baru terkirim ke relay lama. |
 | Nama perangkat yang sudah dipakai mendapat nomor, misalnya `iphone 2`. | `clip revoke` butuh nama yang tidak ambigu. |

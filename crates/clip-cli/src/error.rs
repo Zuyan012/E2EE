@@ -40,6 +40,8 @@ pub enum CliError {
     Cancelled,
     WatchRunning,
     Clipboard(String),
+    /// launchd menolak menyalakan `clip`.
+    Launchd(String),
 }
 
 impl CliError {
@@ -81,8 +83,11 @@ impl fmt::Display for CliError {
             CliError::EmptyText => f.write_str("tidak ada teks untuk dikirim"),
             CliError::QrUsed => f.write_str("QR ini sudah pernah dipakai; buat QR baru di Mac dengan `clip pair`"),
             CliError::Cancelled => f.write_str("dibatalkan"),
-            CliError::WatchRunning => f.write_str("`clip watch` lain sedang berjalan untuk profil ini"),
+            CliError::WatchRunning => f.write_str(
+                "`clip watch` lain sedang berjalan untuk profil ini, mungkin yang dinyalakan `clip autostart`",
+            ),
             CliError::Clipboard(why) => write!(f, "clipboard tidak bisa dipakai: {why}"),
+            CliError::Launchd(why) => write!(f, "launchd menolak: {why}"),
         }
     }
 }

@@ -131,7 +131,7 @@ pub struct Client {
     clock: Box<dyn Fn() -> Time + Send>,
 }
 
-fn system_time() -> Time {
+pub fn system_time() -> Time {
     Time(SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs()))
 }
 
@@ -577,6 +577,11 @@ impl Client {
         Ok(())
     }
 
+    /// Adakah file yang manifestnya sudah diterima tetapi isinya belum diunduh?
+    pub fn awaits_files(&self) -> Result<bool> {
+        Ok(self.profile.state()?.kept_items(&self.me).iter().any(|item| matches!(item.content, Content::File(_))))
+    }
+
     /// Unduh file yang manifestnya sudah diterima. Kalau sambungannya putus, manifestnya tetap
     /// tersimpan dan unduhannya diulang nanti.
     pub fn download_pending(&mut self) -> Result<()> {
@@ -619,6 +624,9 @@ impl Client {
         if manifest.size > MAX_FILE {
             return Ok(Err(FileProblem::TooBig));
         }
+        // Berkasnya dibuat dulu. Folder yang tidak boleh ditulisi tidak perlu menghabiskan jaringan.
+        let prefix = self.partial_prefix()?;
+        let mut tmp = tempfile::Builder::new().prefix(&prefix).suffix(PARTIAL).tempfile_in(&self.downloads)?;
         let body = match self.session.get_blob(manifest.blob) {
             Err(NetError::Status(404)) => return Ok(Err(FileProblem::Gone)),
             other => other?,
@@ -626,8 +634,6 @@ impl Client {
         // Satu byte di atas yang dijanjikan sudah cukup untuk tahu bahwa isinya kelebihan.
         let limit = ciphertext_len(manifest.size).saturating_add(1);
         let mut body = Network { inner: body.take(limit), broken: None };
-        let prefix = self.partial_prefix()?;
-        let mut tmp = tempfile::Builder::new().prefix(&prefix).suffix(PARTIAL).tempfile_in(&self.downloads)?;
         match decrypt_file(manifest, &mut body, &mut tmp) {
             Ok(()) => {}
             Err(Error::Io(kind)) => {

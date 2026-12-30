@@ -14,6 +14,9 @@ path = "src/main.rs"
 clip-core.workspace = true
 arboard.workspace = true
 clap = { workspace = true, features = ["derive", "env"] }
+objc2.workspace = true
+objc2-app-kit.workspace = true
+objc2-foundation.workspace = true
 qrcode.workspace = true
 tempfile.workspace = true
 ureq.workspace = true

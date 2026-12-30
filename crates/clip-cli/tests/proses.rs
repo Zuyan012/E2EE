@@ -5,49 +5,12 @@ mod common;
 
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::process::ExitStatusExt;
-use std::process::{Child, Command, ExitStatus, Output, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
 use clip_core::ids::{Seq, Time};
 use clip_core::item::seal_text;
 use common::*;
-
-fn clip(w: &World, profile: &str) -> Command {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_clip"));
-    cmd.env("CLIP_HOME", w.home())
-        .env("CLIP_CLIPBOARD_FILE", w.dir.path().join(format!("clipboard-{profile}")))
-        .env_remove("CLIP_PROFILE")
-        .args(["--profile", profile]);
-    cmd
-}
-
-fn run(cmd: &mut Command) -> Output {
-    cmd.stdin(Stdio::null()).output().unwrap()
-}
-
-fn stdout(out: &Output) -> String {
-    String::from_utf8_lossy(&out.stdout).into_owned()
-}
-
-fn clipboard(w: &World, profile: &str) -> Option<String> {
-    std::fs::read_to_string(w.dir.path().join(format!("clipboard-{profile}"))).ok()
-}
-
-fn eventually(what: &str, mut check: impl FnMut() -> bool) {
-    let started = Instant::now();
-    while !check() {
-        assert!(started.elapsed() < Duration::from_secs(10), "tidak terjadi: {what}");
-        std::thread::sleep(Duration::from_millis(20));
-    }
-}
-
-struct Killed(Child);
-impl Drop for Killed {
-    fn drop(&mut self) {
-        let _ = self.0.kill();
-        let _ = self.0.wait();
-    }
-}
 
 /// Capaian pertama Tahap 5, persis seperti tertulis di laporan.
 #[test]

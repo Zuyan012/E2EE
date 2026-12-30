@@ -66,7 +66,7 @@ Halamannya ada di `tahap0/`, dan hasil dari kedua perangkat ada di [hasil.md](..
 ## Tahap 6. Relay jahat
 
 - [x] Semua baris tabel punya test otomatis yang lulus: 34 test di [serangan.md](serangan.md)
-- [x] Setiap pertahanan yang dimatikan membuat minimal satu test gagal: 46 dari 46, di [pertahanan.md](pertahanan.md)
+- [x] Setiap pertahanan yang dimatikan membuat minimal satu test gagal: 58 dari 58, di [pertahanan.md](pertahanan.md)
 - [ ] Fuzzing semalaman tanpa crash. *Baru 10 menit per target: 17,7 juta input di lima target, tanpa crash. Yang semalaman: `sh alat/fuzz.sh 28800`.*
 - [x] Threat model diperbarui dengan temuan dari tahap ini: README, bagian "Temuan selama Tahap 6"
 
@@ -84,3 +84,11 @@ Sejak 29 Desember 2026, relay terpasang di Fly.io dan PWA di <https://zuyan012.g
 - [x] Blob yang tidak diklaim hilang setelah 15 menit: `blob_tak_diklaim_hilang_setelah_15_menit`
 - [x] Koneksi ke host selain relay diblokir CSP: dicoba di Chromium untuk `fetch`, gambar, dan skrip sisipan. *Host PWA sendiri tetap boleh, karena WASM diambil dari sana.*
 - [x] README memuat threat model dan empat batasnya
+
+## Sesudah Tahap 7
+
+Tidak diminta versi pertama. Rancangannya di [clip berjalan sendiri di Mac](superpowers/specs/2026-12-30-clip-otomatis-design.md).
+
+- [x] Menerima tanpa terminal: `on_memasang_layanan_yang_menerima_saja`, `latar_belakang_memberi_tahu_tanpa_membocorkan_isi`, dan dicoba sekali dengan launchd sungguhan
+- [x] Mengirim yang disalin, kecuali yang rahasia dan yang baru diterima: `yang_disalin_di_mac_sampai_ke_ponsel`, `salinan_bertanda_rahasia_tidak_boleh_dikirim`, `tanda_rahasia_yang_menyusul_tetap_dihormati`
+- [ ] Dipakai sehari-hari di Mac-mu: notifikasinya tampil, dan file masuk ke Downloads setelah diizinkan. *Belum dicoba.*

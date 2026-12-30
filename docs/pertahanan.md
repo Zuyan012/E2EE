@@ -46,3 +46,15 @@
 | State yang tidak berubah tidak ditulis | test unit | `item_yang_ditolak_tidak_menulis_ke_disk` |
 | Tantangan login tertua mengalah | test unit | `memori::banjir_tantangan_tidak_menghalangi_login`, `sqlite::banjir_tantangan_tidak_menghalangi_login` |
 | Kuota dipesan di awal | relay jahat | `ulah_34_mengunggah_terus_sampai_kuota_penuh` |
+| Otomatis: salinan rahasia dilewati | test unit | `salinan_bertanda_rahasia_tidak_boleh_dikirim` |
+| Otomatis: tanda rahasia yang menyusul | test unit | `tanda_rahasia_yang_menyusul_tetap_dihormati`, `isi_yang_berganti_selagi_dibaca_tidak_dipercaya` |
+| Otomatis: yang diterima tidak dipantulkan | test unit | `yang_baru_diterima_tidak_dikirim_balik`, `tulisan_yang_gagal_dicoba_lagi_dan_tidak_dipantulkan`, `yang_disalin_di_mac_sampai_ke_ponsel` |
+| Otomatis: isi lama tidak terkirim | test unit | `isi_yang_sudah_ada_sebelum_menyala_tidak_dikirim` |
+| Otomatis: isi yang berganti selagi dibaca | test unit | `isi_yang_berganti_selagi_dibaca_tidak_dipercaya` |
+| Otomatis: clipboard kosong ditunggu isinya | test unit | `clipboard_yang_masih_kosong_ditunggu_isinya` |
+| Otomatis: notifikasi tanpa nama file | test unit | `latar_belakang_memberi_tahu_tanpa_membocorkan_isi` |
+| Otomatis: notifikasi dibatasi | test unit | `banjir_pesan_tidak_menjadi_banjir_proses` |
+| Otomatis: login ditolak tidak mematikan | test unit | `login_yang_ditolak_tidak_mematikan_latar_belakang` |
+| Otomatis: folder unduhan tidak disentuh dini | test unit | `folder_unduhan_tidak_disentuh_sebelum_ada_file` |
+| Otomatis: nama folder aman di plist | test unit | `on_lagi_mengganti_pilihan_yang_lama`, `on_memasang_layanan_yang_menerima_saja` |
+| Otomatis: layanan gagal tidak ditinggalkan | test unit | `penolakan_launchd_disampaikan_dan_tidak_meninggalkan_sisa` |

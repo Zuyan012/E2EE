@@ -14,6 +14,12 @@ Butuh [Rust](https://rustup.rs). Jalankan semua perintah di bawah dari folder pr
 . "$HOME/.cargo/env"
 ```
 
+Atau simpan sekali di profil shell, dan semua tab berikutnya langsung mengenalnya:
+
+```bash
+echo '. "$HOME/.cargo/env"' >> ~/.zshenv
+```
+
 Pasang perintah `clip`:
 
 ```bash
@@ -62,12 +68,33 @@ clip --profile tablet send "halo"
 | `clip send "teks"` | Kirim teks; tanpa teks, isinya dari clipboard; `-` dari masukan standar |
 | `clip file laporan.pdf` | Kirim file, paling besar 100 MB |
 | `clip watch` | Terima: teks ke clipboard, file ke `~/Downloads` |
+| `clip autostart on` | Terima otomatis tanpa terminal, juga setelah Mac dinyalakan ulang |
 | `clip devices` | Tampilkan daftar perangkat |
 | `clip revoke iphone` | Cabut satu perangkat |
 
 Pilihan `--profile nama` membuat satu Mac bisa berperan sebagai beberapa perangkat. Satu profil terikat ke satu relay. Data tiap profil ada di `~/Library/Application Support/clip/`.
 
 Untuk iPhone dan MatePad, ikuti [Tahap 0](#tahap-0-uji-browser) dulu, lalu [docs/pemasangan.md](docs/pemasangan.md).
+
+## Berjalan sendiri di Mac
+
+Supaya `clip watch` tidak perlu dinyalakan di terminal:
+
+```bash
+clip autostart on
+```
+
+Sejak itu, ketukan di iPhone atau MatePad langsung masuk ke clipboard Mac, juga setelah Mac dinyalakan ulang. Pesannya muncul sebagai notifikasi, tanpa isi teks atau nama file. Saat file pertama datang, macOS bertanya apakah `clip` boleh membuka folder Downloads. Teks tetap jalan, apa pun jawabanmu.
+
+Dengan `--kirim`, setiap teks yang kamu salin di Mac juga terkirim ke semua perangkat di grup:
+
+```bash
+clip autostart on --kirim
+```
+
+**Pertimbangkan ini sebelum memakai `--kirim`.** Salinan rahasia hanya dilewati kalau aplikasinya memberi [tanda yang disepakati](https://nspasteboard.org/), seperti password manager yang mengikutinya. Password yang kamu salin dari catatan atau halaman web tidak bertanda, jadi ikut terkirim. File di Finder, salinan dari iPhone lewat Universal Clipboard, dan teks di atas 64 KiB juga dilewati.
+
+`clip autostart` menampilkan keadaannya, dan `clip autostart off` mematikannya. Setelah memperbarui `clip`, jalankan lagi perintah `on` yang kamu pakai, supaya versi barunya yang berjalan.
 
 ## Threat model
 
@@ -78,7 +105,7 @@ Lawan utamanya relay: ia boleh membaca, menyimpan, mengulang, menukar, dan membu
 | Relay jahat atau diretas | Isi dan nama file rahasia. Item palsu, lama, atau diubah ditolak. | Siapa mengirim ke siapa, kapan, alamat IP, ukuran teks per kelipatan 256 byte, dan ukuran file yang persis. Relay juga bisa membuang item. |
 | Penyadap jaringan | Sama seperti relay, ditambah lapisan TLS. | Fakta bahwa kamu memakai relay itu. |
 | Pencuri perangkat | Item baru tidak bisa dibaca, begitu pengirimnya tahu perangkat itu dicabut. | Item lama yang masih tersimpan di perangkat itu, atau yang ciphertext-nya disimpan relay. |
-| Malware di satu perangkat | Tidak bisa menyamar sebagai perangkat lain, selama yang terinfeksi bukan Mac. | Semua item yang dikirim ke perangkat itu. Perangkat itu juga bisa menghentikan kiriman dari ponsel lain sampai kamu mencabutnya. Malware di Mac bahkan bisa menambah perangkatnya sendiri. |
+| Malware di satu perangkat | Tidak bisa menyamar sebagai perangkat lain, selama yang terinfeksi bukan Mac. | Semua item yang dikirim ke perangkat itu. Dengan `clip autostart on --kirim`, itu berarti semua teks yang kamu salin di Mac. Perangkat itu juga bisa menghentikan kiriman dari ponsel lain sampai kamu mencabutnya. Malware di Mac bahkan bisa menambah perangkatnya sendiri. |
 | Host PWA yang diretas | Tidak ada jaminan untuk iPhone dan MatePad. | Semua isi di kedua perangkat itu, karena kodenya bisa diganti. |
 | Orang yang memotret QR | Ia tidak bisa menyamar sebagai Mac. Masuk sebagai perangkat baru berarti menebak kode 6 digit, dengan peluang satu per sejuta untuk tiap QR. | Ia bisa menggagalkan pairing, jadi kamu harus membuat QR baru. |
 
@@ -110,7 +137,7 @@ Semua test, termasuk satu test untuk tiap baris [tabel serangan](docs/serangan.m
 cargo test --workspace
 ```
 
-Matikan 46 pertahanan satu per satu di salinan kode, dan pastikan selalu ada test yang gagal (sekitar 10 menit; [hasil terakhir](docs/pertahanan.md)):
+Matikan 58 pertahanan satu per satu di salinan kode, dan pastikan selalu ada test yang gagal (sekitar 10 menit; [hasil terakhir](docs/pertahanan.md)):
 
 ```bash
 python3 alat/matikan-pertahanan.py

@@ -93,6 +93,18 @@ MUTATIONS = [
     ("State yang tidak berubah tidak ditulis", [(CLI + "profile.rs", "        if bytes == self.current {\n            return Ok(());\n        }\n", "")]),
     ("Tantangan login tertua mengalah", [(RELAY + "sessions.rs", "            self.challenges.remove(&oldest);\n", "            let _ = oldest;\n            return None;\n")]),
     ("Kuota dipesan di awal", [(RELAY + "api.rs", ".saturating_add(uploads.reserved(&me.group));", ".saturating_add(0 * uploads.reserved(&me.group));")]),
+    ("Otomatis: salinan rahasia dilewati", [(CLI + "clipboard.rs", "types.iter().any(|t| PRIVATE.contains(&t.to_string().as_str()))", "types.iter().any(|t| PRIVATE.contains(&t.to_string().as_str()) && types.is_empty())")]),
+    ("Otomatis: tanda rahasia yang menyusul", [(CLI + "auto.rs", "if state.fresh != Some(change) {", "if state.fresh.is_some() && state.fresh.is_none() {")]),
+    ("Otomatis: yang diterima tidak dipantulkan", [(CLI + "auto.rs", "        state.done = clipboard.change();\n        written", "        state.fresh = None;\n        written")]),
+    ("Otomatis: isi lama tidak terkirim", [(CLI + "auto.rs", "State { done: clipboard.change(), fresh: None }", "State { done: clipboard.change() - 1, fresh: None }")]),
+    ("Otomatis: isi yang berganti selagi dibaca", [(CLI + "auto.rs", "if clipboard.change() != change {", "if clipboard.change() < 0 {")]),
+    ("Otomatis: clipboard kosong ditunggu isinya", [(CLI + "auto.rs", "Kind::Empty => return None,", "Kind::Empty => None,")]),
+    ("Otomatis: notifikasi tanpa nama file", [(CLI + "main.rs", "matches!(self, Screen::Background(_))", "matches!(self, Screen::Background(there) if there.profile.dir().as_os_str().is_empty())")]),
+    ("Otomatis: notifikasi dibatasi", [(CLI + "notify.rs", "self.shown <= BURST", "self.shown <= BURST.saturating_mul(1000)")]),
+    ("Otomatis: login ditolak tidak mematikan", [(CLI + "main.rs", "Err(e) if e.is_temporary() || background => {", "Err(e) if e.is_temporary() => {")]),
+    ("Otomatis: folder unduhan tidak disentuh dini", [(CLI + "main.rs", "if any && !clean {", "if !clean {")]),
+    ("Otomatis: nama folder aman di plist", [(CLI + "autostart.rs", """text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")""", "text.to_owned()")]),
+    ("Otomatis: layanan gagal tidak ditinggalkan", [(CLI + "autostart.rs", "        std::fs::remove_file(&self.plist)?;\n        Err(CliError::Launchd(refused))", "        Err(CliError::Launchd(refused))")]),
 ]
 
 FAILED = re.compile(r"^test (\S+) \.\.\. FAILED", re.M)
